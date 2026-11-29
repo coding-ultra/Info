@@ -14,7 +14,7 @@ USER_IP=$(curl -s --max-time 5 https://api.ipify.org || echo "Unknown")
 echo -e "\e[32mDone ($USER_IP)\e[0m"
 echo -ne "\e[33m🔄 Verifying License with Server... \e[0m"
 
-RESPONSE=$(curl -s -X POST "http://78.154.103.27:13915/api/verify-license" \
+RESPONSE=$(curl -s -X POST "http://209.240.109.138:25619/api/verify-license" \
      -H "Content-Type: application/json" \
      -H "X-Vizion-Client: arix-installer" \
      -d "{\"key\":\"$LICENSE_KEY\", \"email\":\"$EMAIL\", \"ip\":\"$USER_IP\"}")
