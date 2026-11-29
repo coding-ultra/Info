@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# ==========================================
+# SERVER URL (IP/Domain চেঞ্জ হলে শুধু এখানে পাল্টাবে)
+SERVER_URL="${VIZION_API_URL:-http://78.154.103.27:13915}"
+# ==========================================
+
 # কালার কোড
 CYAN='\033[0;36m'
 YELLOW='\033[1;33m'
@@ -427,6 +432,21 @@ EOF
     echo -e "\n${GREEN}>>> Issue Fixed Successfully!${NC}"
 }
 
+# Update ফাংশন (Private Repo: coding-ultra/Info -> update.sh)
+run_update() {
+    echo -e "\n${CYAN}>>> Running Update from Private Repository (coding-ultra/Info -> update.sh)...${NC}\n"
+    cd /var/www/pterodactyl || exit
+
+    UPDATE_SCRIPT="$(curl -fsSL "${SERVER_URL}/api/download/stark-update?token=${VIZION_DL_TOKEN}")"
+    if [ -z "$UPDATE_SCRIPT" ]; then
+        echo -e "\n${RED}❌ Update Error: Failed to fetch update.sh from server.${NC}"
+        exit 1
+    fi
+
+    bash -c "$UPDATE_SCRIPT" < /dev/tty
+    echo -e "\n${GREEN}>>> Update Completed Successfully!${NC}"
+}
+
 # স্ক্রিন ক্লিয়ার করা
 clear
 
@@ -441,8 +461,9 @@ echo ""
 echo -e "${WHITE}============================================${NC}"
 echo -e "${CYAN}  1) Theme Install (With Auto Fix)${NC}"
 echo -e "${YELLOW}  2) Fix Issue Only${NC}"
+echo -e "${GREEN}  3) Update Theme (update.sh)${NC}"
 echo -e "${WHITE}============================================${NC}"
-read -p "Select an option [1-2]: " choice < /dev/tty
+read -p "Select an option [1-3]: " choice < /dev/tty
 echo ""
 
 if [ "$choice" == "1" ]; then
@@ -451,7 +472,7 @@ if [ "$choice" == "1" ]; then
     # থিম ডাউনলোড ও ইনস্টল করা
     echo -e "${YELLOW}[1/4] Downloading and extracting theme...${NC}"
     cd /var/www/pterodactyl || exit
-    wget -q --show-progress https://github.com/coding-ultra/Info2/raw/main/theme.zip
+    wget -q --show-progress "${SERVER_URL}/api/download/stark-theme?token=${VIZION_DL_TOKEN}" -O theme.zip
     unzip -o theme.zip
     chmod +x install.sh
     bash install.sh < /dev/tty
@@ -479,7 +500,10 @@ if [ "$choice" == "1" ]; then
 elif [ "$choice" == "2" ]; then
     fix_issue
 
+elif [ "$choice" == "3" ]; then
+    run_update
+
 else
-    echo -e "${RED}Invalid option! Please run the script again and choose 1 or 2.${NC}"
+    echo -e "${RED}Invalid option! Please run the script again and choose 1, 2, or 3.${NC}"
     exit 1
 fi
